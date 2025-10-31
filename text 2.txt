@@ -1,0 +1,62 @@
+// Switch between slides and manage music
+function showPage(id) {
+  document.querySelectorAll(".page").forEach((p) => {
+    p.classList.add("hidden");
+    const audio = p.querySelector("audio");
+    if (audio) audio.pause();
+  });
+
+  const target = document.getElementById(id);
+  target.classList.remove("hidden");
+  const newAudio = target.querySelector("audio");
+  if (newAudio) newAudio.play();
+}
+
+// Snowfall animation
+const canvas = document.getElementById("snow");
+const ctx = canvas.getContext("2d");
+let snowflakes = [];
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+window.addEventListener("resize", resizeCanvas);
+resizeCanvas();
+
+function createSnowflake() {
+  const x = Math.random() * canvas.width;
+  const y = Math.random() * canvas.height;
+  const radius = Math.random() * 3 + 2;
+  const speed = Math.random() * 1 + 0.5;
+  snowflakes.push({ x, y, radius, speed });
+}
+
+function drawSnowflakes() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = "white";
+  ctx.beginPath();
+  for (let flake of snowflakes) {
+    ctx.moveTo(flake.x, flake.y);
+    ctx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
+  }
+  ctx.fill();
+}
+
+function updateSnowflakes() {
+  for (let flake of snowflakes) {
+    flake.y += flake.speed;
+    if (flake.y > canvas.height) {
+      flake.y = 0;
+      flake.x = Math.random() * canvas.width;
+    }
+  }
+}
+
+function loop() {
+  if (snowflakes.length < 200) createSnowflake();
+  drawSnowflakes();
+  updateSnowflakes();
+  requestAnimationFrame(loop);
+}
+loop();
